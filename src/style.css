@@ -119,7 +119,7 @@ html[data-theme="light"] .intro-loader-bg{background:#edf7f0}html[data-theme="li
 @media(hover:none),(pointer:coarse){.cursor-drone{display:block}}
 .drone-projection{position:fixed;z-index:23;transform:translateX(-50%);pointer-events:none;white-space:nowrap;color:#c3ffda;font:700 clamp(20px,2.3vw,34px) 'Space Grotesk',sans-serif;letter-spacing:.2em;text-shadow:0 0 8px #a7ffd1,0 0 28px #88ffc1;opacity:0;transition:opacity .6s ease}html[data-theme="light"] .drone-projection{color:#277d50;text-shadow:0 0 8px #6ae5a4,0 0 24px #7fe5ae}@media(prefers-reduced-motion:reduce){.drone-projection{transition:none}}
 
-.hero-copy{pointer-events:auto}
+.hero-copy{pointer-events:auto}@media(max-width:800px){.hero-copy{top:50%;transform:translateY(-50%);width:86%}}
 
 .contact-stage>.drone-projection-space{position:relative;width:100%;height:300px;display:grid;place-items:center;pointer-events:none;transform:translate(clamp(24px,4vw,56px),-28px)}.drone-projection{font-size:clamp(30px,4vw,58px);letter-spacing:.13em;transform:translate(-50%,-50%)}.drone-projection.is-inline{position:relative;left:auto;top:auto;opacity:1;transform:perspective(700px) rotateX(10deg);display:inline-flex;justify-content:center}@media(max-width:800px){.contact-stage>.drone-projection-space{height:auto;padding:12px 0 4px;transform:none}.end-section>.end-links{order:6}.end-section>.drone-credit{order:7}}
 
