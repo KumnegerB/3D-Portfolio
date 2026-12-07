@@ -1,0 +1,7 @@
+import React from 'react';
+
+const experience=[
+ {number:'01',label:'CURRENT EXPERIENCE',name:'Jirtuu Software Labs',role:'Frontend Developer',period:'3 months · Present',description:'Working as a frontend developer at Jirtuu Software Labs.',skills:['Frontend development']},
+ {number:'02',label:'EXPERIENCE',name:'INSA',role:'Frontend Developer',period:'Jul 2025 – Sep 2025',description:'Built responsive frontend features with Next.js and Tailwind, and performed penetration testing with actionable security findings.',skills:['Next.js','Tailwind CSS']},
+];
+export default function Experience(){return <section id="journey" className="experience-scroll"><div className="experience-scroll-heading"><span className="mini-label">THE JOURNEY SO FAR</span><h2>Every step <em>takes you somewhere.</em></h2><p>A few experiences that have shaped how I build.</p></div><div className="experience-route">{experience.map(item=><article className="experience-stop" key={item.name}><div className="experience-stop-index" aria-hidden="true"><span>{item.number}</span><i/></div><div className="experience-stop-content"><span className="experience-stop-label">{item.label}</span><h3 data-drone-focus>{item.name}</h3><p className="experience-stop-role">{item.role} <span>·</span> {item.period}</p><p className="experience-stop-description">{item.description}</p><div className="experience-stop-skills">{item.skills.map(skill=><span key={skill}>{skill}</span>)}</div></div></article>)}</div></section>}

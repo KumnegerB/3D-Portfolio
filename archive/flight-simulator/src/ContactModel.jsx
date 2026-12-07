@@ -1,0 +1,29 @@
+import React, {useEffect, useRef, useState} from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+// Repaint only the banner lettering on the original texture atlas.
+function updateBanner(model){
+ let material;model.traverse(object=>{if(object.name==='Object_24'&&object.isMesh)material=Array.isArray(object.material)?object.material[0]:object.material});
+ const original=material?.map,image=original?.image;if(!image?.width||!image?.height)return;
+ const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const w=canvas.width,h=canvas.height;ctx.fillStyle='#1ba5d3';ctx.fillRect(w*.045,h*.033,w*.82,h*.071);ctx.fillRect(w*.125,h*.157,w*.81,h*.071);
+ function write(centerX,centerY,maxWidth){ctx.save();ctx.translate(w*centerX,h*centerY);ctx.scale(1,-1);ctx.fillStyle='#ffffff';ctx.font=`700 ${Math.round(h*.068)}px Arial, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Thank you!',0,0,w*maxWidth);ctx.restore()}
+ write(.455,.069,.78);write(.53,.193,.78);
+ const replacement=new THREE.CanvasTexture(canvas);replacement.colorSpace=original.colorSpace;replacement.flipY=original.flipY;replacement.wrapS=original.wrapS;replacement.wrapT=original.wrapT;replacement.magFilter=original.magFilter;replacement.minFilter=original.minFilter;replacement.offset.copy(original.offset);replacement.repeat.copy(original.repeat);replacement.rotation=original.rotation;replacement.center.copy(original.center);material.map=replacement;material.needsUpdate=true;original.dispose();
+}
+
+export default function ContactModel(){
+ const container=useRef(null),[status,setStatus]=useState(''),[arriving,setArriving]=useState(false),[hasArrived,setHasArrived]=useState(false);
+ useEffect(()=>{let observer,timer;const arrival=()=>{observer?.disconnect();const target=container.current;if(!target)return;observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setHasArrived(true);setArriving(true);observer.disconnect();timer=setTimeout(()=>setArriving(false),1800)}},{threshold:.1});observer.observe(target)};const start=()=>{observer?.disconnect();clearTimeout(timer);setArriving(false);setHasArrived(false)};window.addEventListener('portfolio-flight-arrival',arrival);window.addEventListener('portfolio-flight-start',start);return()=>{window.removeEventListener('portfolio-flight-arrival',arrival);window.removeEventListener('portfolio-flight-start',start);observer?.disconnect();clearTimeout(timer)}},[]);
+ useEffect(()=>{const host=container.current;if(!host)return;let renderer,frame=0,observer,loaded=false,disposed=false,mixer=null,model=null;
+  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true})}catch{setStatus('3D model unavailable');return}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;host.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.01,100);camera.position.set(5,3,8);camera.lookAt(0,0,0);scene.add(new THREE.HemisphereLight(0xffffff,0x8aa49d,2.2));const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(4,8,8);scene.add(light);const fill=new THREE.DirectionalLight(0xb7d8ff,1.5);fill.position.set(-5,2,-4);scene.add(fill);
+  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};window.addEventListener('resize',resize);const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(host);resize();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,clock=new THREE.Clock();const render=()=>{const dt=Math.min(clock.getDelta(),.05);if(!reduced)mixer?.update(dt);renderer.render(scene,camera);frame=requestAnimationFrame(render)};
+  const load=()=>{if(loaded)return;loaded=true;setStatus('Loading model…');new GLTFLoader().load('/models/sketchfab-aircraft.glb',gltf=>{if(disposed)return;model=gltf.scene;updateBanner(model);model.traverse(object=>{if(/^Cloud(?:_|\s|$)/i.test(object.name))object.visible=false});model.updateMatrixWorld(true);const box=new THREE.Box3();model.traverse(object=>{if(object.isMesh&&!/^(Wind|Cloud)/i.test(object.name))box.expandByObject(object)});if(box.isEmpty())box.setFromObject(model);const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),longest=Math.max(size.x,size.y,size.z);if(!Number.isFinite(longest)||longest<=0){setStatus('Could not display the model');return}const rig=new THREE.Group();model.position.sub(center);rig.add(model);rig.scale.setScalar(5/longest);rig.rotation.y=Math.PI;scene.add(rig);if(gltf.animations.length){mixer=new THREE.AnimationMixer(model);gltf.animations.forEach(clip=>mixer.clipAction(clip).play())}setStatus('');clock.start();render()},undefined,()=>{if(!disposed)setStatus('Could not load the model')})};
+  observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){load();observer.disconnect()}},{rootMargin:'350px'});observer.observe(host);
+  return()=>{disposed=true;observer?.disconnect();sizeObserver.disconnect();window.removeEventListener('resize',resize);cancelAnimationFrame(frame);scene.traverse(o=>{o.geometry?.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{Object.values(m).forEach(v=>{if(v?.isTexture)v.dispose()});m.dispose()})});renderer.dispose();host.removeChild(renderer.domElement)};
+ },[]);
+ return <div className={"contact-model-wrap "+(arriving?"is-arriving":"")+(hasArrived?"":" is-awaiting-arrival")}><div className="contact-model" ref={container} role="img" aria-label="An animated 3D aircraft"/>{status&&<span className="contact-model-status" role="status">{status}</span>}</div>
+}
