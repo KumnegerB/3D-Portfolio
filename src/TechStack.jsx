@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {LuMonitor,LuSmartphone,LuServer,LuDatabase,LuCloud,LuChevronDown,LuNetwork,LuCodeXml} from 'react-icons/lu';
-import {SiReact,SiNextdotjs,SiThreedotjs,SiTailwindcss,SiExpo,SiNodedotjs,SiExpress,SiMongodb,SiPostgresql,SiSupabase,SiAmazonwebservices,SiDocker,SiKubernetes,SiVercel,SiGithub,SiHtml5,SiCss3,SiJavascript,SiMysql,SiOpenjdk,SiCplusplus,SiPython} from 'react-icons/si';
+import {FaCss3Alt} from 'react-icons/fa6';
+import {SiReact,SiNextdotjs,SiThreedotjs,SiTailwindcss,SiExpo,SiNodedotjs,SiExpress,SiMongodb,SiPostgresql,SiSupabase,SiAmazonwebservices,SiDocker,SiKubernetes,SiVercel,SiGithub,SiHtml5,SiJavascript,SiMysql,SiOpenjdk,SiCplusplus,SiPython} from 'react-icons/si';
 
 const stationIcons={frontend:LuMonitor,mobile:LuSmartphone,backend:LuServer,data:LuDatabase,cloud:LuCloud,languages:LuCodeXml};
 const stations=[
  {id:'languages',name:'Languages',caption:'The foundations',tools:[{name:'Java',icon:SiOpenjdk},{name:'C++',icon:SiCplusplus},{name:'JavaScript',icon:SiJavascript},{name:'Python',icon:SiPython}]},
- {id:'frontend',name:'Frontend',caption:'Interfaces & experiences',description:'The tools I use to shape responsive, interactive experiences.',tools:[{name:'HTML',icon:SiHtml5},{name:'CSS',icon:SiCss3},{name:'JavaScript',icon:SiJavascript},{name:'React',icon:SiReact},{name:'Next.js',icon:SiNextdotjs},{name:'Three.js',icon:SiThreedotjs},{name:'Tailwind CSS',icon:SiTailwindcss}],project:'KB Productions',url:'https://www.kbproductions.tech/'},
+ {id:'frontend',name:'Frontend',caption:'Interfaces & experiences',description:'The tools I use to shape responsive, interactive experiences.',tools:[{name:'HTML',icon:SiHtml5},{name:'CSS',icon:FaCss3Alt},{name:'JavaScript',icon:SiJavascript},{name:'React',icon:SiReact},{name:'Next.js',icon:SiNextdotjs},{name:'Three.js',icon:SiThreedotjs},{name:'Tailwind CSS',icon:SiTailwindcss}],project:'KB Productions',url:'https://www.kbproductions.tech/'},
  {id:'backend',name:'Backend',caption:'Behind the screen',description:'The services and logic that make an application work.',tools:[{name:'Node.js',icon:SiNodedotjs},{name:'Express',icon:SiExpress},{name:'REST APIs',icon:LuNetwork}],project:'Sira',url:'https://sira-download-web.vercel.app/'},
  {id:'data',name:'Database',caption:'Storage & real-time data',description:'Keeping application data organized, available, and connected.',tools:[{name:'PostgreSQL',icon:SiPostgresql},{name:'MySQL',icon:SiMysql},{name:'MongoDB',icon:SiMongodb},{name:'Supabase',icon:SiSupabase},{name:'Neon',icon:LuDatabase}],project:'Bus Tracker',url:'https://bustracker-et.vercel.app/'},
  {id:'mobile',name:'Mobile',caption:'Apps on the move',description:'Building mobile experiences that travel with people.',tools:[{name:'React Native',icon:SiReact},{name:'Expo',icon:SiExpo}],project:'Sira',url:'https://sira-download-web.vercel.app/'},
