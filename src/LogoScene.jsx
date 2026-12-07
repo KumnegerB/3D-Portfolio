@@ -5,7 +5,7 @@ import { makeLogoGeometry } from './logoGeometry.js';
 
 const logoColors = {
  dark: { hero: [0x636d70, 0x515b60], background: [0xffffff, 0xdddddd], beam: 0xb7ffcf },
- light: { hero: [0x272e32, 0x181f24], background: [0x080808, 0x101010], beam: 0x72b4ff },
+ light: { hero: [0x272e32, 0x181f24], background: [0x080808, 0x101010], beam: 0x287c51 },
 };
 
 export default function LogoScene({inBackground=false,theme="dark",heroBeam}){

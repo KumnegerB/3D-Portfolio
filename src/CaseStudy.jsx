@@ -45,13 +45,6 @@ const studies={
   context:'I Chat is a web messaging app centered on conversations, authentication, and access to message history.',
   highlights:[['Account access','Users sign in before entering the messaging experience.'],['Direct conversations','Choose another user and send messages from the chat interface.'],['Conversation history','Messages are stored so conversations can be revisited.']],
   architecture:[['Web interface','Next.js renders sign-in, user selection, and the chat interface.'],['Authentication','Supabase Auth manages the user session.'],['Messages','The application reads and writes user and message records through Supabase.']],
- },
- 'KB Productions':{
-  category:'STUDIO WEBSITE', headline:'A digital home for a creative studio.',
-  logo:'/assets/case-studies/kb-productions/logo.svg',
-  context:'KB Productions is a responsive studio website that introduces its work through a visual, interactive web experience.',
-  highlights:[['Studio presence','A dedicated site presents the studio and its work.'],['Interactive presentation','Visual elements and motion bring the experience to life.'],['Responsive experience','The layout adapts to different screen sizes and supports theme-aware navigation.']],
-  architecture:[['Interface','React components organize the website and its interactive sections.'],['Presentation','Responsive styling and theme-aware navigation shape the browsing experience.'],['Build','Vite powers the frontend development and production build.']],
  }
 };
 
