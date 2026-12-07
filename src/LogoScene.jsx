@@ -13,7 +13,7 @@ export default function LogoScene({inBackground=false,theme="dark",heroBeam}){
  backgroundRef.current=inBackground;themeRef.current=theme;
  useEffect(()=>{
   const el=host.current;if(!el)return;let renderer,alive=true,raf;
-  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true})}catch{setStatus('3D is unavailable on this device');return}
+  try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true})}catch{setStatus('3D is unavailable on this device');window.dispatchEvent(new Event('portfolio-logo-ready'));return}
   const compact=window.innerWidth<=800;
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,compact?1.15:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,0,11);
@@ -43,8 +43,8 @@ export default function LogoScene({inBackground=false,theme="dark",heroBeam}){
      new THREE.MeshStandardMaterial({ color: side, roughness: .38, metalness: .6 }),
     ];
     materialRef.current=material;const mesh=new THREE.Mesh(geometry,material);mesh.position.z=-.11;root.add(mesh);
-    root.rotation.set(-.04,-.17,0);setStatus('');
-   }catch(error){console.error(error);setStatus('Could not prepare the logo')} };image.onerror=()=>{if(alive)setStatus('Could not load the logo')};image.src='/assets/new-logo.svg';
+    root.rotation.set(-.04,-.17,0);setStatus('');window.dispatchEvent(new Event('portfolio-logo-ready'));
+   }catch(error){console.error(error);setStatus('Could not prepare the logo');window.dispatchEvent(new Event('portfolio-logo-ready'))} };image.onerror=()=>{if(alive){setStatus('Could not load the logo');window.dispatchEvent(new Event('portfolio-logo-ready'))}};image.src='/assets/new-logo.svg';
   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;camera.aspect=w/h;camera.position.z=w<500?14:11;camera.updateProjectionMatrix();renderer.setSize(w,h)};window.addEventListener('resize',resize);const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(el);resize();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const targetFront=new THREE.Color(),targetSide=new THREE.Color(),beamColor=new THREE.Color();
