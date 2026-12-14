@@ -20,6 +20,7 @@ import './style.css';
 const A='/assets/';
 const projects=[
  ['SpendWise','A personal finance app for importing transactions, tracking budgets, and asking questions about spending with AI.','Next.js · TypeScript · PostgreSQL · Gemini','spendwise.png','https://spendwise-finance1.vercel.app/','https://github.com/KumnegerB/spendwise'],
+ ['WebOS','An AI-native desktop environment in the browser with a persistent file system, built-in apps, and live web browsing.','React · TypeScript · Vite · Tailwind CSS · IndexedDB · Playwright · Gemini','webos.jpg','https://web-os-drab.vercel.app/','https://github.com/KumnegerB/Web-OS'],
  ['Sira','A neighborhood gigs platform for discovering and posting tasks, with maps, real-time chat, and ratings.','React Native · Expo · PostgreSQL','sira-logo.png','https://sira-download-web.vercel.app/','https://github.com/KumnegerB/localearn-mobile'],
  ['Ha-hu Lä-Ləje','An Amharic literacy platform with interactive lessons and quizzes for children and progress tracking for parents.','React Native · Expo · TypeScript · AWS','hahu.png','https://drive.google.com/file/d/19cT_UBs_op0jB0o-7rm_YItNTmzDxYsu/view?usp=sharing','https://github.com/Hahu-le-lije'],
  ['iLoveTOOLS','A browser-based toolkit for working with images and PDFs, including resizing, conversion, and file organization.','JavaScript · HTML · CSS · PDF tools','ilovetools-mark.svg','https://ilovetools-rust.vercel.app/',null],
