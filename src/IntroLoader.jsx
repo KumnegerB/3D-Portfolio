@@ -26,7 +26,7 @@ export default function IntroLoader({ onComplete, label = 'LOADING PORTFOLIO' })
 
     const waitFonts = document.fonts?.ready?.catch(() => {}) ?? Promise.resolve();
 
-    const hasHeroLogo = Boolean(document.querySelector('.logo-backdrop'));
+    const hasHeroLogo = Boolean(document.querySelector('.logo-backdrop .earth-canvas'));
     const waitHeroLogo = hasHeroLogo
       ? new Promise((resolve) => window.addEventListener('portfolio-logo-ready', resolve, { once: true }))
       : Promise.resolve();

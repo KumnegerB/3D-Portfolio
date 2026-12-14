@@ -16,11 +16,22 @@ function ThemePull({theme,onToggleTheme,intro,music=false,playing=false,analyser
 }
 export default function PortfolioNav({theme,onToggleTheme,intro,caseMode=false}){
  const [menuOpen,setMenuOpen]=useState(false);
+ const shellRef=useRef(null);
  const {playing,toggle,analyserRef}=useAmbientMusic(theme);
  const startNavigation=()=>setMenuOpen(false);
- return <header className={'portfolio-nav-shell '+(intro?'intro-active ':'')+(caseMode?'case-controls':'')}>{!caseMode&&<div className="portfolio-nav">
+ useEffect(()=>{
+  if(!menuOpen)return;
+  const onKey=e=>{if(e.key==='Escape')setMenuOpen(false)};
+  const onOutside=e=>{if(shellRef.current&&!shellRef.current.contains(e.target))setMenuOpen(false)};
+  window.addEventListener('keydown',onKey);
+  window.addEventListener('pointerdown',onOutside);
+  return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('pointerdown',onOutside)};
+ },[menuOpen]);
+ return <header ref={shellRef} className={'portfolio-nav-shell '+(intro?'intro-active ':'')+(caseMode?'case-controls':'')}>{!caseMode&&<div className="portfolio-nav">
+ <div className="portfolio-nav-bar">
  <nav className="portfolio-links" aria-label="Main navigation">{links.map(([id,label])=><a href={'#'+id} key={id} onClick={startNavigation}>{label}</a>)}</nav>
- <div className="portfolio-nav-actions"><button className="portfolio-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="portfolio-mobile-menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'Close':'Menu'}</button></div>
+ <div className="portfolio-nav-actions"><button className="portfolio-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="portfolio-mobile-menu" aria-label={menuOpen?'Close navigation menu':'Open navigation menu'} title={menuOpen?'Close menu':'Open menu'} onClick={()=>setMenuOpen(!menuOpen)}><span className={'menu-bars'+(menuOpen?' is-open':'')} aria-hidden="true"><i/><i/><i/></span></button></div>
  <a className="portfolio-brand" href="#home" aria-label="Return to home" onClick={startNavigation}><img data-brand-logo src="/assets/KBLogo1.png" alt=""/></a>
- </div>}<ThemePull theme={theme} intro={intro} onToggleTheme={onToggleTheme}/><ThemePull theme={theme} intro={intro} music playing={playing} analyserRef={analyserRef} onToggleTheme={toggle}/>{!caseMode&&<nav id="portfolio-mobile-menu" className={'portfolio-mobile-menu '+(menuOpen?'is-open':'')} aria-label="Mobile navigation" aria-hidden={!menuOpen} inert={!menuOpen?true:undefined}>{links.map(([id,label])=><a href={'#'+id} key={id} onClick={startNavigation}>{label}</a>)}</nav>}</header>;
+ </div>
+ </div>}<ThemePull theme={theme} intro={intro} onToggleTheme={onToggleTheme}/><ThemePull theme={theme} intro={intro} music playing={playing} analyserRef={analyserRef} onToggleTheme={toggle}/>{!caseMode&&<nav id="portfolio-mobile-menu" className={'portfolio-mobile-menu '+(menuOpen?'is-open':'')} aria-label="Mobile navigation" aria-hidden={!menuOpen} inert={!menuOpen?true:undefined}><div className="portfolio-mobile-menu-inner"><div className="mobile-menu-cone" aria-hidden="true"/><div className="mobile-menu-emitter" aria-hidden="true"/>{menuOpen&&<div className="mobile-menu-scan-beam" aria-hidden="true"/>}<div className="portfolio-mobile-menu-list">{links.map(([id,label],i)=><a href={'#'+id} key={id} aria-label={label} onClick={startNavigation}><span className="mobile-menu-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><span className="mobile-menu-label" aria-hidden="true">{[...label].map((ch,idx)=><span key={idx} className="drone-projection-letter" style={{'--flicker-time':`${5.5+((i*5+idx)*2.37)%6.5}s`,'--flicker-delay':`${-((i*4+idx)*1.31)%7}s`}}>{ch}</span>)}</span><span className="mobile-menu-arrow" aria-hidden="true">→</span></a>)}</div></div></nav>}</header>;
 }
