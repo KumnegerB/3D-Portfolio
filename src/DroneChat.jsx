@@ -184,7 +184,7 @@ export default function DroneChat({ open, hidden = false, onOpen, onClose }) {
               ))}
 
               {loading && (
-                <div className="drone-chat-msg is-model is-thinking" aria-label="AI is thinking">
+                <div className="drone-chat-msg is-model is-thinking" role="status" aria-label="AI is thinking">
                   <span />
                   <span />
                   <span />
