@@ -1,22 +1,23 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import AssetWorld from './AssetWorld.jsx';
 import LogoBackdrop from './LogoBackdrop.jsx';
 import IntroLoader from './IntroLoader.jsx';
 import PortfolioNav from './PortfolioNav.jsx';
 import AsciiPortrait from './AsciiPortrait.jsx';
 import ProjectReel from './ProjectReel.jsx';
-import CaseStudy, {caseStudySlug} from './CaseStudy.jsx';
-import CaseLoader from './CaseLoader.jsx';
+import { caseStudySlug } from './caseStudyLinks.js';
 import Experience from './Experience.jsx';
 import TechStack from './TechStack.jsx';
 import Starfield from './Starfield.jsx';
-import CursorDrone from './CursorDrone.jsx';
 import DroneChat from './DroneChat.jsx';
 import ContactForm from './ContactForm.jsx';
 import PortfolioFooter from './PortfolioFooter.jsx';
 import useGentleScroll from './useGentleScroll.js';
 import './style.css';
+
+const CursorDrone = lazy(() => import('./CursorDrone.jsx'));
+const CaseStudy = lazy(() => import('./CaseStudy.jsx'));
+const CaseLoader = lazy(() => import('./CaseLoader.jsx'));
 
 const A='/assets/';
 const projects=[
@@ -28,13 +29,6 @@ const projects=[
  ['Bus Tracker','A real-time web app for tracking buses and drivers on an interactive map.','Next.js · Supabase · Leaflet.js','BusTracker.png','https://bustracker-et.vercel.app','https://github.com/KumnegerB/Bus-Tracker'],
  ['I Chat','A real-time chat app with authentication, live messages, and conversation history.','Next.js · Supabase · Tailwind CSS','Ichat.png','https://ichat-kb.vercel.app','https://github.com/KumnegerB/ChatApp']
 ];
-const places=[{id:'about',label:'About',color:'#b8f1d0',symbol:'✳'},{id:'projects',label:'Projects',color:'#a4c6ff',symbol:'▦'},{id:'journey',label:'Journey',color:'#f2ce94',symbol:'✦'},{id:'contact',label:'Contact',color:'#f2b9ac',symbol:'✉'}];
-function Panel({active,onClose}){const place=places.find(p=>p.id===active);if(!place)return null;return <aside className="panel" aria-label={place.label}><div className="panel-header"><div><span className="mini-label">EXPLORE THE WORLD</span><h2>{place.label}</h2></div><button className="close" onClick={onClose} aria-label="Close panel">×</button></div><div className="panel-content" key={active}>
-{active==='about'&&<><div className="about-card"><img src={A+'meUpdated.png'} alt="Kumneger Bekele"/><div><span className="mini-label">THE PERSON BEHIND THE PIXELS</span><h3>Hey, I’m<br/>Kumneger.</h3><p>Full-stack developer & curious mind.</p></div></div><p className="intro">I’m a full-stack developer and software engineering graduate from Ethiopia who enjoys building thoughtful, reliable digital experiences.</p><p>From the interface to the systems behind it, I love turning ideas into useful products.</p><h4>MY TOOLKIT</h4><div className="tags">{['React','Next.js','TypeScript','Node.js','PostgreSQL','Supabase','Docker'].map(x=><span key={x}>{x}</span>)}</div></>}
-{active==='projects'&&<><p className="intro">A few ideas I’ve brought to life, from finance and education to real-time apps.</p><div className="project-list">{projects.map(p=><article className="project-card" key={p[0]}><img className={p[0]==='iLoveTOOLS'||p[0]==='Sira'?'project-logo-art':p[0]==='Ha-hu Lä-Ləje'?'project-image-hahu':p[0]==='Bus Tracker'?'project-image-bus':''} src={A+p[3]} alt={p[0]+' project image'} loading="lazy"/><div><h3>{p[0]}</h3><p>{p[1]}</p><span className="project-stack">{p[2]}</span><div className="project-links">{p[4]&&<a href={p[4]} target="_blank" rel="noreferrer">View project ↗</a>}{p[5]&&<a href={p[5]} target="_blank" rel="noreferrer">Source ↗</a>}</div></div></article>)}</div></>}
-{active==='journey'&&<><p className="intro">Learning by doing, staying curious, and enjoying the journey along the way.</p><div className="timeline"><article><span className="mini-label">JUL 2025 — SEP 2025</span><h3>Frontend Developer</h3><strong>INSA · INTERNSHIP</strong><p>Built responsive frontend features with Next.js and Tailwind, and performed penetration testing with actionable security findings.</p></article><article><span className="mini-label">BEYOND THE SCREEN</span><h3>Bronze on the chessboard.</h3><strong>NATIONAL INTER-UNIVERSITY CHESS COMPETITION</strong><p>Represented AASTU and earned a bronze medal at the competition in Jimma.</p><img className="achievement" src={A+'chess_award.jpg'} alt="Kumneger receiving a chess award" loading="lazy"/></article></div></>}
-{active==='contact'&&<><div className="contact-icon">✳</div><h3 className="contact-title">Let’s make something <em>matter.</em></h3><p className="intro">Have an idea, an opportunity, or just want to say hello? My inbox is open.</p><a className="mail-button" href="mailto:kumneger.work@gmail.com">Say hello <span>↗</span></a><div className="contact-links"><a href="https://github.com/KumnegerB" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/kumneger-bekele-1b3773394/" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="https://instagram.com/kumneger_b" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://kb-blog-gold.vercel.app" target="_blank" rel="noreferrer">My blog ↗</a></div></>}
-</div></aside>}
 const caseRoutePrefix = '#/case-study/';
 
 function getCaseProject(route) {
@@ -97,15 +91,15 @@ function App(){
  return <>
  <div className="theme-wash" aria-hidden="true"/>
  <Starfield theme={theme}/>
- {!mobileView&&<CursorDrone intro={intro&&!caseRoute} scanning={Boolean(transition)} flight={flight} heroBeam={heroBeam}/>}
+ {!mobileView&&<Suspense fallback={null}><CursorDrone intro={intro&&!caseRoute} scanning={Boolean(transition)} flight={flight} heroBeam={heroBeam}/></Suspense>}
  <DroneChat open={chatOpen&&!transition} hidden={Boolean((intro&&!caseRoute)||transition)} onOpen={()=>setChatOpen(true)} onClose={()=>setChatOpen(false)}/>
  <div className="celestial-light" aria-hidden="true"/>
  {intro&&!caseRoute&&<IntroLoader onComplete={()=>setIntro(false)}/>}
- {transition&&<CaseLoader key={transition.route} transition={transition} name={transition.name} flight={flight} onReveal={revealRoute} onComplete={completeTransition}/>}
+ {transition&&<Suspense fallback={null}><CaseLoader key={transition.route} transition={transition} name={transition.name} flight={flight} onReveal={revealRoute} onComplete={completeTransition}/></Suspense>}
  <div className="portfolio-route-content" inert={transition ? true : undefined}>
  {!caseRoute&&<LogoBackdrop theme={theme} heroBeam={heroBeam} mobile={mobileView}/>}
  <PortfolioNav theme={theme} intro={intro&&!caseRoute} caseMode={caseRoute} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
- {caseRoute?<CaseStudy project={caseProject} projects={projects}/>:<><main className="app" id="home"><div className="universe"><div className="hero-copy"><h1>Hey, I’m<br/><em>Kumneger.</em></h1><p>Full-stack developer, curious mind, and builder of things for the web. Come explore my work and the story behind it.</p><div className="hero-actions"><a className="hero-cta-primary" href="#projects">View work <span aria-hidden="true">↓</span></a><a className="hero-cta-secondary" href="#contact">Contact <span aria-hidden="true">→</span></a></div></div><div className="earth-wrap" id="logo-anchor" data-drone-focus/><div className="bottom-note"><span>SCROLL TO EXPLORE ↓</span></div></div></main>
+ {caseRoute?<Suspense fallback={null}><CaseStudy project={caseProject} projects={projects}/></Suspense>:<><main className="app" id="home"><div className="universe"><div className="hero-copy"><h1>Hey, I’m<br/><em>Kumneger.</em></h1><p>Full-stack developer, curious mind, and builder of things for the web. Come explore my work and the story behind it.</p><div className="hero-actions"><a className="hero-cta-primary" href="#projects">View work <span aria-hidden="true">↓</span></a><a className="hero-cta-secondary" href="#contact">Contact <span aria-hidden="true">→</span></a></div></div><div className="earth-wrap" id="logo-anchor" data-drone-focus/><div className="bottom-note"><span>SCROLL TO EXPLORE ↓</span></div></div></main>
  <section id="about" className="story-section about-section"><div className="story-copy"><span className="mini-label">THE PERSON BEHIND THE PIXELS</span><h2 data-drone-focus>Curious by nature.<br/><em>Builder by choice.</em></h2><p>I’m a full-stack developer and software engineering graduate from Ethiopia who enjoys building thoughtful, reliable digital experiences.</p><p>From the interface to the systems behind it, I love turning ideas into useful products.</p><div className="tags">{['React','Next.js','TypeScript','Node.js','PostgreSQL','Supabase','Docker'].map(x=><span key={x}>{x}</span>)}</div></div><AsciiPortrait/></section>
  <ProjectReel projects={projects}/><div className="projects-more"><a href="https://github.com/KumnegerB" target="_blank" rel="noreferrer">See more on GitHub <span aria-hidden="true">↗</span></a></div>
  <TechStack/>

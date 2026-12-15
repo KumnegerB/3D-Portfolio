@@ -81,6 +81,8 @@ export default function CursorDrone({
     let spaceEl = null;
     let heroHeadingEl = null;
     let logoCanvasEl = null;
+    let focusNodes = null;
+    let lastRoute = '';
     const sharedRange = document.createRange();
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -334,7 +336,11 @@ export default function CursorDrone({
       contactArrived = false;
       let best = null;
       let bestScore = Infinity;
-      for (const node of document.querySelectorAll('[data-drone-focus]')) {
+      if (!focusNodes || lastRoute !== window.location.hash || focusNodes.some((n) => !n.isConnected)) {
+        lastRoute = window.location.hash;
+        focusNodes = Array.from(document.querySelectorAll('[data-drone-focus]'));
+      }
+      for (const node of focusNodes) {
         const r = node.id === 'logo-anchor' ? node.getBoundingClientRect() : textBounds(node);
         if (!r.width || !r.height || r.bottom < 60 || r.top > innerHeight - 40) continue;
         const score = Math.abs((r.top + r.bottom) / 2 - innerHeight * 0.46);
@@ -365,6 +371,13 @@ export default function CursorDrone({
     };
 
     const draw = (now) => {
+      frame = 0;
+      if (disposed || document.hidden) {
+        if (sound && sound.context.state !== 'closed') {
+          sound.gain.gain.setTargetAtTime(0, sound.context.currentTime, 0.1);
+        }
+        return;
+      }
       const dt = Math.min(clock.getDelta(), 0.05);
       const caseFlight = flight?.current;
       if (!caseFlight && (wasFlying || now - lastScan > 300)) {
@@ -596,10 +609,18 @@ export default function CursorDrone({
       frame = requestAnimationFrame(draw);
     };
 
+    const onVisibility = () => {
+      if (!document.hidden && !disposed && !frame) {
+        clock.start();
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     frame = requestAnimationFrame(draw);
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointerdown', unlockSound, true);
       window.removeEventListener('keydown', unlockSound, true);
       window.removeEventListener('portfolio-drone-hit', onHit);

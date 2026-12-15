@@ -10,6 +10,7 @@ export default function useAmbientMusic(theme) {
   const graphRef = useRef(null);
   const settings = useRef({ theme, playing: false });
   const fadeFrame = useRef(0);
+  const secondaryBufferedRef = useRef(false);
 
   settings.current.theme = theme;
   settings.current.playing = playing;
@@ -28,22 +29,21 @@ export default function useAmbientMusic(theme) {
       track.volume = 1;
     }
 
-    // Buffer the active theme first so both tracks don't compete for bandwidth.
+    // Buffer only the active theme on intent; secondary buffers once playback starts.
     primary.preload = 'auto';
     secondary.preload = 'metadata';
 
-    let secondaryQueued = false;
-    const bufferSecondary = () => {
-      if (secondaryQueued) return;
-      secondaryQueued = true;
-      secondary.preload = 'auto';
-      secondary.load();
-    };
-    primary.addEventListener('canplaythrough', bufferSecondary, { once: true });
-    setTimeout(bufferSecondary, 3000);
-
     audio.current = tracks;
     return tracks;
+  }, []);
+
+  const bufferSecondary = useCallback((priorityTheme) => {
+    if (secondaryBufferedRef.current || !audio.current) return;
+    secondaryBufferedRef.current = true;
+    const { light, dark } = audio.current;
+    const secondary = priorityTheme === 'light' ? dark : light;
+    secondary.preload = 'auto';
+    secondary.load();
   }, []);
 
   const ensureAudioGraph = useCallback((tracks) => {
@@ -84,23 +84,8 @@ export default function useAmbientMusic(theme) {
     return null;
   }, []);
 
-  // Preload audio quietly after the page has finished loading.
-  useEffect(() => {
-    let timer = 0;
-    const schedulePreload = () => {
-      timer = window.setTimeout(() => {
-        ensureTracks(settings.current.theme);
-      }, 1200);
-    };
-    if (document.readyState === 'complete') {
-      schedulePreload();
-    } else {
-      window.addEventListener('load', schedulePreload, { once: true });
-    }
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('load', schedulePreload);
-    };
+  const preload = useCallback(() => {
+    ensureTracks(settings.current.theme);
   }, [ensureTracks]);
 
   const update = useCallback(() => {
@@ -160,10 +145,11 @@ export default function useAmbientMusic(theme) {
       if (graph?.context.state === 'suspended') {
         graph.context.resume().catch(() => {});
       }
+      bufferSecondary(settings.current.theme);
       for (const track of Object.values(tracks)) track.play().catch(() => {});
     }
     update();
-  }, [ensureTracks, ensureAudioGraph, update]);
+  }, [ensureTracks, ensureAudioGraph, bufferSecondary, update]);
 
   useEffect(() => {
     update();
@@ -188,5 +174,5 @@ export default function useAmbientMusic(theme) {
     };
   }, []);
 
-  return { playing, toggle, analyserRef };
+  return { playing, toggle, preload, analyserRef };
 }

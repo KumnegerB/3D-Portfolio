@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import LogoScene from './LogoScene.jsx';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+
+const LogoScene = lazy(() => import('./LogoScene.jsx'));
 
 export default function LogoBackdrop({ theme, heroBeam, mobile = false }) {
   const backdrop = useRef(null);
@@ -126,7 +127,9 @@ export default function LogoBackdrop({ theme, heroBeam, mobile = false }) {
           </div>
         </div>
       ) : (
-        <LogoScene inBackground={inBackground} theme={theme} heroBeam={heroBeam} />
+        <Suspense fallback={null}>
+          <LogoScene inBackground={inBackground} theme={theme} heroBeam={heroBeam} />
+        </Suspense>
       )}
     </div>
   );

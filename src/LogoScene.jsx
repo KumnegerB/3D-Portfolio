@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeLogoGeometry } from './logoGeometry.js';
+import logoContours from './logoContours.json';
 
 const logoColors = {
  dark: { hero: [0x636d70, 0x515b60], background: [0xffffff, 0xdddddd], beam: 0xb7ffcf },
@@ -34,18 +35,16 @@ export default function LogoScene({inBackground=false,theme="dark",heroBeam}){
   renderer.domElement.addEventListener('pointerdown',onStart);renderer.domElement.addEventListener('pointermove',onMove);renderer.domElement.addEventListener('pointerup',onEnd);renderer.domElement.addEventListener('pointercancel',onEnd);renderer.domElement.addEventListener('lostpointercapture',onEnd);
   scene.add(new THREE.AmbientLight(0xffffff,1.1));const lightPositions=[[0,0,8],[0,0,-8],[-8,0,0],[8,0,0],[0,8,0],[0,-8,0]];lightPositions.forEach(position=>{const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(...position);scene.add(light)});
   const root=new THREE.Group();scene.add(root);
-  const image=new Image();image.onload=()=>{if(!alive)return;try{
-    const width=window.innerWidth<=800?520:900,height=Math.round(width*image.naturalHeight/image.naturalWidth);const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,width,height);const pixels=ctx.getImageData(0,0,width,height).data;
-    const read=(x,y)=>{const i=(y*width+x)*4;return [pixels[i],pixels[i+1],pixels[i+2],pixels[i+3]]};const corners=[read(0,0),read(width-1,0),read(0,height-1),read(width-1,height-1)];const transparent=corners.filter(c=>c[3]<30).length>=2;const background=[0,1,2].map(i=>corners.map(c=>c[i]).sort((a,b)=>a-b)[2]);
-    const geometry=makeLogoGeometry(pixels,width,height,transparent,background);
+  try{
+    const geometry=makeLogoGeometry(logoContours);
     const [front, side] = logoColors[themeRef.current][backgroundRef.current?'background':'hero'];
     const material = [
      new THREE.MeshStandardMaterial({ color: front, roughness: .29, metalness: .68 }),
      new THREE.MeshStandardMaterial({ color: side, roughness: .38, metalness: .6 }),
     ];
     materialRef.current=material;const mesh=new THREE.Mesh(geometry,material);mesh.position.z=-.11;root.add(mesh);
-    root.rotation.set(-.04,-.17,0);setStatus('');window.__portfolioLogoReady=true;window.dispatchEvent(new Event('portfolio-logo-ready'));wake();;
-   }catch(error){console.error(error);setStatus('Could not prepare the logo');window.__portfolioLogoReady=true;window.dispatchEvent(new Event('portfolio-logo-ready'))} };image.onerror=()=>{if(alive){setStatus('Could not load the logo');window.__portfolioLogoReady=true;window.dispatchEvent(new Event('portfolio-logo-ready'))}};image.src='/assets/new-logo.svg';
+    root.rotation.set(-.04,-.17,0);setStatus('');window.__portfolioLogoReady=true;window.dispatchEvent(new Event('portfolio-logo-ready'));
+   }catch(error){console.error(error);setStatus('Could not prepare the logo');window.__portfolioLogoReady=true;window.dispatchEvent(new Event('portfolio-logo-ready'))}
   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,window.innerWidth<=800?1.15:window.innerWidth>=1920?1.2:1.5));camera.aspect=w/h;camera.position.z=w<500?14:11;camera.updateProjectionMatrix();renderer.setSize(w,h);wake()};window.addEventListener('resize',resize);const sizeObserver=new ResizeObserver(resize);sizeObserver.observe(el);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const targetFront=new THREE.Color(),targetSide=new THREE.Color(),beamColor=new THREE.Color();
@@ -114,7 +113,7 @@ export default function LogoScene({inBackground=false,theme="dark",heroBeam}){
    root.rotation.x=-.04+drag.offsetX;
    renderer.render(scene,camera);raf=requestAnimationFrame(draw);
   };const onVisibility=()=>{if(alive&&!document.hidden&&!raf)wake()};document.addEventListener('visibilitychange',onVisibility);resize();draw();
-  return()=>{alive=false;wakeRef.current=null;document.removeEventListener('visibilitychange',onVisibility);materialRef.current=null;image.onload=null;image.onerror=null;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);sizeObserver.disconnect();renderer.domElement.removeEventListener('pointerdown',onStart);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onEnd);renderer.domElement.removeEventListener('pointercancel',onEnd);renderer.domElement.removeEventListener('lostpointercapture',onEnd);const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());reflections.dispose();renderer.dispose();el.removeChild(renderer.domElement)};
+  return()=>{alive=false;wakeRef.current=null;document.removeEventListener('visibilitychange',onVisibility);materialRef.current=null;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);sizeObserver.disconnect();renderer.domElement.removeEventListener('pointerdown',onStart);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onEnd);renderer.domElement.removeEventListener('pointercancel',onEnd);renderer.domElement.removeEventListener('lostpointercapture',onEnd);const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());reflections.dispose();renderer.dispose();el.removeChild(renderer.domElement)};
  },[]);
  return <div className="asset-world"><div className="earth-canvas" ref={host} role="img" aria-label="Your logo displayed as an extruded 3D model"/>{status&&<div className="model-status" role="status">{status}</div>}<div className="world-instructions">DRAG TO ROTATE <span>·</span> SCROLL TO EXPLORE</div></div>
 }

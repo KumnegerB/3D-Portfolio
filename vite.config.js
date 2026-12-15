@@ -27,4 +27,15 @@ function localContactApiPlugin() {
 
 export default defineConfig({
   plugins: [react(), localContactApiPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three';
+          if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) return 'react-vendor';
+          if (id.includes('node_modules/react-icons')) return 'icons';
+        },
+      },
+    },
+  },
 });

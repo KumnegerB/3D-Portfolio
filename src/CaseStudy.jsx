@@ -1,7 +1,6 @@
 import React, {useEffect} from 'react';
-
-export const caseStudySlug=name=>name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-export const caseStudyHref=name=>`#/case-study/${caseStudySlug(name)}`;
+import {caseStudySlug, caseStudyHref} from './caseStudyLinks.js';
+export {caseStudySlug, caseStudyHref};
 
 const studies={
  'SpendWise':{

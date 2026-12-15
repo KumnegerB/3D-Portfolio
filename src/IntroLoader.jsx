@@ -55,22 +55,16 @@ export default function IntroLoader({ onComplete, label = 'LOADING PORTFOLIO' })
     const waitFonts = document.fonts?.ready?.catch(() => {}) ?? Promise.resolve();
     const waitImages = Promise.all(PRELOAD_IMAGES.map(preloadImage));
 
-    const hasHeroLogo = Boolean(document.querySelector('.logo-backdrop .earth-canvas'));
+    const hasHeroLogo = Boolean(document.querySelector('.logo-backdrop')) && !document.querySelector('.mobile-hero-emblem');
     const waitHeroLogo =
       hasHeroLogo && !window.__portfolioLogoReady
         ? new Promise((resolve) => window.addEventListener('portfolio-logo-ready', resolve, { once: true }))
         : Promise.resolve();
 
-    const hasDrone = Boolean(document.querySelector('.cursor-drone'));
-    const waitDrone =
-      hasDrone && !window.__portfolioDroneReady
-        ? new Promise((resolve) => window.addEventListener('portfolio-drone-ready', resolve, { once: true }))
-        : Promise.resolve();
-
     const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 8000));
 
     Promise.race([
-      Promise.all([waitMinTime, waitWindowLoad, waitFonts, waitImages, waitHeroLogo, waitDrone]),
+      Promise.all([waitMinTime, waitWindowLoad, waitFonts, waitImages, waitHeroLogo]),
       Promise.all([waitMinTime, safetyTimeout]),
     ]).then(() => {
       if (cancelled) return;
