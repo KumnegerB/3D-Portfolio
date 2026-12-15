@@ -1,5 +1,33 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+const PRELOAD_IMAGES = [
+  '/assets/KBLogo1.png',
+  '/assets/about-portrait.jpg',
+  '/assets/spendwise.png',
+  '/assets/webos.jpg',
+  '/assets/sira-logo.png',
+  '/assets/hahu.png',
+  '/assets/ilovetools-mark.svg',
+  '/assets/BusTracker.png',
+  '/assets/Ichat.png',
+];
+
+function preloadImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const done = () => resolve();
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = src;
+  });
+}
+
 export default function IntroLoader({ onComplete, label = 'LOADING PORTFOLIO' }) {
   const logo = useRef(null);
   const completeRef = useRef(onComplete);
@@ -25,16 +53,24 @@ export default function IntroLoader({ onComplete, label = 'LOADING PORTFOLIO' })
         : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
 
     const waitFonts = document.fonts?.ready?.catch(() => {}) ?? Promise.resolve();
+    const waitImages = Promise.all(PRELOAD_IMAGES.map(preloadImage));
 
     const hasHeroLogo = Boolean(document.querySelector('.logo-backdrop .earth-canvas'));
-    const waitHeroLogo = hasHeroLogo
-      ? new Promise((resolve) => window.addEventListener('portfolio-logo-ready', resolve, { once: true }))
-      : Promise.resolve();
+    const waitHeroLogo =
+      hasHeroLogo && !window.__portfolioLogoReady
+        ? new Promise((resolve) => window.addEventListener('portfolio-logo-ready', resolve, { once: true }))
+        : Promise.resolve();
 
-    const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 6000));
+    const hasDrone = Boolean(document.querySelector('.cursor-drone'));
+    const waitDrone =
+      hasDrone && !window.__portfolioDroneReady
+        ? new Promise((resolve) => window.addEventListener('portfolio-drone-ready', resolve, { once: true }))
+        : Promise.resolve();
+
+    const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 8000));
 
     Promise.race([
-      Promise.all([waitMinTime, waitWindowLoad, waitFonts, waitHeroLogo]),
+      Promise.all([waitMinTime, waitWindowLoad, waitFonts, waitImages, waitHeroLogo, waitDrone]),
       Promise.all([waitMinTime, safetyTimeout]),
     ]).then(() => {
       if (cancelled) return;

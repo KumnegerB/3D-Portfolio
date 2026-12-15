@@ -37,6 +37,9 @@ export default function LogoBackdrop({ theme, heroBeam, mobile = false }) {
 
   useEffect(() => {
     let frame;
+    let lastW = 0;
+    let lastH = 0;
+    let initialized = false;
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
@@ -78,11 +81,20 @@ export default function LogoBackdrop({ theme, heroBeam, mobile = false }) {
         const dy = (height / 2 - (rect.top + boxHeight / 2)) * eased;
         const scale = 1 + (targetScale - 1) * eased;
 
-        node.style.left = rect.left + 'px';
-        node.style.top = rect.top + 'px';
-        node.style.width = width + 'px';
-        node.style.height = boxHeight + 'px';
-        node.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${scale})`;
+        if (!initialized) {
+          node.style.left = '0px';
+          node.style.top = '0px';
+          initialized = true;
+        }
+        if (width !== lastW || boxHeight !== lastH) {
+          node.style.width = width + 'px';
+          node.style.height = boxHeight + 'px';
+          lastW = width;
+          lastH = boxHeight;
+        }
+        const tx = rect.left + dx;
+        const ty = rect.top + dy;
+        node.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${scale})`;
         node.style.opacity = mobile
           ? String(1 - eased * 0.8)
           : String(1 - eased * (0.6 - projectMix * 0.16));

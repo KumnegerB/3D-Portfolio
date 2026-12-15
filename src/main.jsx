@@ -12,6 +12,7 @@ import Experience from './Experience.jsx';
 import TechStack from './TechStack.jsx';
 import Starfield from './Starfield.jsx';
 import CursorDrone from './CursorDrone.jsx';
+import DroneChat from './DroneChat.jsx';
 import ContactForm from './ContactForm.jsx';
 import PortfolioFooter from './PortfolioFooter.jsx';
 import useGentleScroll from './useGentleScroll.js';
@@ -42,7 +43,7 @@ function getCaseProject(route) {
 
 function App(){
  useGentleScroll();
- const [intro,setIntro]=useState(()=>!window.location.hash.startsWith('#/case-study/')),[theme,setTheme]=useState(()=>{try{return localStorage.getItem('portfolio-theme')==='light'?'light':'dark'}catch{return 'dark'}}),[mobileView,setMobileView]=useState(()=>matchMedia('(max-width: 800px), (hover: none) and (pointer: coarse)').matches);
+ const [intro,setIntro]=useState(()=>!window.location.hash.startsWith('#/case-study/')),[theme,setTheme]=useState(()=>{try{return localStorage.getItem('portfolio-theme')==='light'?'light':'dark'}catch{return 'dark'}}),[mobileView,setMobileView]=useState(()=>matchMedia('(max-width: 800px), (hover: none) and (pointer: coarse)').matches),[chatOpen,setChatOpen]=useState(false);
  useEffect(()=>{const query=matchMedia('(max-width: 800px), (hover: none) and (pointer: coarse)');const sync=()=>setMobileView(query.matches);sync();query.addEventListener('change',sync);return()=>query.removeEventListener('change',sync)},[]);
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('portfolio-theme',theme)}catch{}},[theme]);
  const flight = useRef(null);
@@ -97,6 +98,7 @@ function App(){
  <div className="theme-wash" aria-hidden="true"/>
  <Starfield theme={theme}/>
  {!mobileView&&<CursorDrone intro={intro&&!caseRoute} scanning={Boolean(transition)} flight={flight} heroBeam={heroBeam}/>}
+ <DroneChat open={chatOpen&&!transition} hidden={Boolean((intro&&!caseRoute)||transition)} onOpen={()=>setChatOpen(true)} onClose={()=>setChatOpen(false)}/>
  <div className="celestial-light" aria-hidden="true"/>
  {intro&&!caseRoute&&<IntroLoader onComplete={()=>setIntro(false)}/>}
  {transition&&<CaseLoader key={transition.route} transition={transition} name={transition.name} flight={flight} onReveal={revealRoute} onComplete={completeTransition}/>}
