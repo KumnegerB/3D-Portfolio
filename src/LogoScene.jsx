@@ -1,6 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeLogoGeometry } from './logoGeometry.js';
 import logoContours from './logoContours.json';
 
@@ -9,23 +8,16 @@ const logoColors = {
  light: { hero: [0x272e32, 0x181f24], background: [0x080808, 0x101010], beam: 0x287c51 },
 };
 
-export default function LogoScene({inBackground=false,theme="dark",heroBeam}){
- const host=useRef(null),backgroundRef=useRef(inBackground),materialRef=useRef(null),themeRef=useRef(theme),wakeRef=useRef(null),[status,setStatus]=useState('Preparing 3D logo');
- backgroundRef.current=inBackground;themeRef.current=theme;
- useEffect(()=>{wakeRef.current?.()},[inBackground,theme]);
+export default function LogoScene({inBackground=false,theme="dark",heroBeam,intro=false}){
+ const host=useRef(null),backgroundRef=useRef(inBackground),materialRef=useRef(null),themeRef=useRef(theme),introRef=useRef(intro),wakeRef=useRef(null),[status,setStatus]=useState('Preparing 3D logo');
+ backgroundRef.current=inBackground;themeRef.current=theme;introRef.current=intro;
+ useEffect(()=>{wakeRef.current?.()},[inBackground,theme,intro]);
  useEffect(()=>{
-  const el=host.current;if(!el)return;let renderer,alive=true,raf;
+  const el=host.current;if(!el)return;let renderer,alive=true,raf=0,delayTimer=0;
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true})}catch{setStatus('3D is unavailable on this device');window.__portfolioLogoReady=true;window.dispatchEvent(new Event('portfolio-logo-ready'));return}
   const compact=window.innerWidth<=800;
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,compact?1.15:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,0,11);
-  const room = new RoomEnvironment();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const reflections = pmrem.fromScene(room, .06, .1, 100, { size: 128 });
-  room.dispose();
-  pmrem.dispose();
-  scene.environment = reflections.texture;
-  scene.environmentIntensity = .22;
   const spotlight = new THREE.SpotLight(logoColors[themeRef.current].beam, 0, 0, .2, .7);
   scene.add(spotlight, spotlight.target);
   const drag={active:false,pointerId:null,x:0,y:0,offsetX:0,offsetY:0};
@@ -33,7 +25,7 @@ export default function LogoScene({inBackground=false,theme="dark",heroBeam}){
   const onMove=e=>{if(!drag.active||e.pointerId!==drag.pointerId)return;drag.offsetY=Math.max(-1.5,Math.min(1.5,drag.offsetY+(e.clientX-drag.x)*.008));drag.offsetX=Math.max(-1,Math.min(1,drag.offsetX+(e.clientY-drag.y)*.008));drag.x=e.clientX;drag.y=e.clientY};
   const onEnd=e=>{if(e.pointerId!==drag.pointerId)return;drag.active=false;drag.pointerId=null};
   renderer.domElement.addEventListener('pointerdown',onStart);renderer.domElement.addEventListener('pointermove',onMove);renderer.domElement.addEventListener('pointerup',onEnd);renderer.domElement.addEventListener('pointercancel',onEnd);renderer.domElement.addEventListener('lostpointercapture',onEnd);
-  scene.add(new THREE.AmbientLight(0xffffff,1.1));const lightPositions=[[0,0,8],[0,0,-8],[-8,0,0],[8,0,0],[0,8,0],[0,-8,0]];lightPositions.forEach(position=>{const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(...position);scene.add(light)});
+  scene.add(new THREE.HemisphereLight(0xffffff,0x6f8980,1.45));const keyLight=new THREE.DirectionalLight(0xffffff,2.6);keyLight.position.set(6,6,8);const fillLight=new THREE.DirectionalLight(0xffffff,1.5);fillLight.position.set(-6,-4,-6);scene.add(keyLight,fillLight);
   const root=new THREE.Group();scene.add(root);
   try{
     const geometry=makeLogoGeometry(logoContours);
@@ -111,9 +103,17 @@ export default function LogoScene({inBackground=false,theme="dark",heroBeam}){
    }
    root.rotation.y=-.17+(reduced?0:Math.sin(t)*.16*idleAmplitude)+drag.offsetY;
    root.rotation.x=-.04+drag.offsetX;
-   renderer.render(scene,camera);raf=requestAnimationFrame(draw);
-  };const onVisibility=()=>{if(alive&&!document.hidden&&!raf)wake()};document.addEventListener('visibilitychange',onVisibility);resize();draw();
-  return()=>{alive=false;wakeRef.current=null;document.removeEventListener('visibilitychange',onVisibility);materialRef.current=null;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);sizeObserver.disconnect();renderer.domElement.removeEventListener('pointerdown',onStart);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onEnd);renderer.domElement.removeEventListener('pointercancel',onEnd);renderer.domElement.removeEventListener('lostpointercapture',onEnd);const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());reflections.dispose();renderer.dispose();el.removeChild(renderer.domElement)};
+   const t0=performance.now();
+   renderer.render(scene,camera);
+   const renderMs=performance.now()-t0;
+   if(introRef.current)return;
+   if(renderMs>28){
+    if(!delayTimer)delayTimer=window.setTimeout(()=>{delayTimer=0;wake()},Math.min(250,Math.round(renderMs*3)));
+   }else{
+    raf=requestAnimationFrame(draw);
+   }
+  };const onVisibility=()=>{if(alive&&!document.hidden&&!raf&&!delayTimer)wake()};document.addEventListener('visibilitychange',onVisibility);resize();draw();
+  return()=>{alive=false;wakeRef.current=null;document.removeEventListener('visibilitychange',onVisibility);materialRef.current=null;cancelAnimationFrame(raf);window.clearTimeout(delayTimer);window.removeEventListener('resize',resize);sizeObserver.disconnect();renderer.domElement.removeEventListener('pointerdown',onStart);renderer.domElement.removeEventListener('pointermove',onMove);renderer.domElement.removeEventListener('pointerup',onEnd);renderer.domElement.removeEventListener('pointercancel',onEnd);renderer.domElement.removeEventListener('lostpointercapture',onEnd);const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose();el.removeChild(renderer.domElement)};
  },[]);
  return <div className="asset-world"><div className="earth-canvas" ref={host} role="img" aria-label="Your logo displayed as an extruded 3D model"/>{status&&<div className="model-status" role="status">{status}</div>}<div className="world-instructions">DRAG TO ROTATE <span>·</span> SCROLL TO EXPLORE</div></div>
 }

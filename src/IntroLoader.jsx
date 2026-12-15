@@ -3,13 +3,13 @@ import React, { useEffect, useRef, useState } from 'react';
 const PRELOAD_IMAGES = [
   '/assets/KBLogo1.png',
   '/assets/about-portrait.jpg',
-  '/assets/spendwise.png',
+  '/assets/spendwise.webp',
   '/assets/webos.jpg',
   '/assets/sira-logo.png',
-  '/assets/hahu.png',
+  '/assets/hahu.webp',
   '/assets/ilovetools-mark.svg',
   '/assets/BusTracker.png',
-  '/assets/Ichat.png',
+  '/assets/Ichat.webp',
 ];
 
 function preloadImage(src) {
@@ -101,7 +101,7 @@ export default function IntroLoader({ onComplete, label = 'LOADING PORTFOLIO' })
     <div className={'intro-loader ' + (departing ? 'is-departing' : '')} aria-hidden="true">
       <div className="intro-loader-bg" />
       <div className="intro-loader-ring" />
-      <img ref={logo} className="intro-loader-logo" src="/assets/KBLogo1.png" alt="" />
+      <img ref={logo} className="intro-loader-logo" src="/assets/KBLogo1.png" alt="" width="500" height="500" />
       <div className="intro-loader-label">{label}</div>
     </div>
   );

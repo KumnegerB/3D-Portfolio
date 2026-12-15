@@ -21,13 +21,13 @@ const CaseLoader = lazy(() => import('./CaseLoader.jsx'));
 
 const A='/assets/';
 const projects=[
- ['SpendWise','A personal finance app for importing transactions, tracking budgets, and asking questions about spending with AI.','Next.js · TypeScript · PostgreSQL · Gemini','spendwise.png','https://spendwise-finance1.vercel.app/','https://github.com/KumnegerB/spendwise'],
+ ['SpendWise','A personal finance app for importing transactions, tracking budgets, and asking questions about spending with AI.','Next.js · TypeScript · PostgreSQL · Gemini','spendwise.webp','https://spendwise-finance1.vercel.app/','https://github.com/KumnegerB/spendwise'],
  ['WebOS','An AI-native desktop environment in the browser with a persistent file system, built-in apps, and live web browsing.','React · TypeScript · Vite · Tailwind CSS · IndexedDB · Playwright · Gemini','webos.jpg','https://web-os-drab.vercel.app/','https://github.com/KumnegerB/Web-OS'],
  ['Sira','A neighborhood gigs platform for discovering and posting tasks, with maps, real-time chat, and ratings.','React Native · Expo · PostgreSQL','sira-logo.png','https://sira-download-web.vercel.app/','https://github.com/KumnegerB/localearn-mobile'],
- ['Ha-hu Lä-Ləje','An Amharic literacy platform with interactive lessons and quizzes for children and progress tracking for parents.','React Native · Expo · TypeScript · AWS','hahu.png','https://drive.google.com/file/d/19cT_UBs_op0jB0o-7rm_YItNTmzDxYsu/view?usp=sharing','https://github.com/Hahu-le-lije'],
+ ['Ha-hu Lä-Ləje','An Amharic literacy platform with interactive lessons and quizzes for children and progress tracking for parents.','React Native · Expo · TypeScript · AWS','hahu.webp','https://drive.google.com/file/d/19cT_UBs_op0jB0o-7rm_YItNTmzDxYsu/view?usp=sharing','https://github.com/Hahu-le-lije'],
  ['iLoveTOOLS','A browser-based toolkit for working with images and PDFs, including resizing, conversion, and file organization.','JavaScript · HTML · CSS · PDF tools','ilovetools-mark.svg','https://ilovetools-rust.vercel.app/',null],
  ['Bus Tracker','A real-time web app for tracking buses and drivers on an interactive map.','Next.js · Supabase · Leaflet.js','BusTracker.png','https://bustracker-et.vercel.app','https://github.com/KumnegerB/Bus-Tracker'],
- ['I Chat','A real-time chat app with authentication, live messages, and conversation history.','Next.js · Supabase · Tailwind CSS','Ichat.png','https://ichat-kb.vercel.app','https://github.com/KumnegerB/ChatApp']
+ ['I Chat','A real-time chat app with authentication, live messages, and conversation history.','Next.js · Supabase · Tailwind CSS','Ichat.webp','https://ichat-kb.vercel.app','https://github.com/KumnegerB/ChatApp']
 ];
 const caseRoutePrefix = '#/case-study/';
 
@@ -91,13 +91,13 @@ function App(){
  return <>
  <div className="theme-wash" aria-hidden="true"/>
  <Starfield theme={theme}/>
- {!mobileView&&<Suspense fallback={null}><CursorDrone intro={intro&&!caseRoute} scanning={Boolean(transition)} flight={flight} heroBeam={heroBeam}/></Suspense>}
+ {!mobileView&&(!intro||Boolean(transition))&&<Suspense fallback={null}><CursorDrone intro={intro&&!caseRoute} scanning={Boolean(transition)} flight={flight} heroBeam={heroBeam}/></Suspense>}
  <DroneChat open={chatOpen&&!transition} hidden={Boolean((intro&&!caseRoute)||transition)} onOpen={()=>setChatOpen(true)} onClose={()=>setChatOpen(false)}/>
  <div className="celestial-light" aria-hidden="true"/>
  {intro&&!caseRoute&&<IntroLoader onComplete={()=>setIntro(false)}/>}
  {transition&&<Suspense fallback={null}><CaseLoader key={transition.route} transition={transition} name={transition.name} flight={flight} onReveal={revealRoute} onComplete={completeTransition}/></Suspense>}
  <div className="portfolio-route-content" inert={transition ? true : undefined}>
- {!caseRoute&&<LogoBackdrop theme={theme} heroBeam={heroBeam} mobile={mobileView}/>}
+ {!caseRoute&&<LogoBackdrop theme={theme} heroBeam={heroBeam} mobile={mobileView} intro={intro&&!caseRoute}/>}
  <PortfolioNav theme={theme} intro={intro&&!caseRoute} caseMode={caseRoute} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')}/>
  {caseRoute?<Suspense fallback={null}><CaseStudy project={caseProject} projects={projects}/></Suspense>:<><main className="app" id="home"><div className="universe"><div className="hero-copy"><h1>Hey, I’m<br/><em>Kumneger.</em></h1><p>Full-stack developer, curious mind, and builder of things for the web. Come explore my work and the story behind it.</p><div className="hero-actions"><a className="hero-cta-primary" href="#projects">View work <span aria-hidden="true">↓</span></a><a className="hero-cta-secondary" href="#contact">Contact <span aria-hidden="true">→</span></a></div></div><div className="earth-wrap" id="logo-anchor" data-drone-focus/><div className="bottom-note"><span>SCROLL TO EXPLORE ↓</span></div></div></main>
  <section id="about" className="story-section about-section"><div className="story-copy"><span className="mini-label">THE PERSON BEHIND THE PIXELS</span><h2 data-drone-focus>Curious by nature.<br/><em>Builder by choice.</em></h2><p>I’m a full-stack developer and software engineering graduate from Ethiopia who enjoys building thoughtful, reliable digital experiences.</p><p>From the interface to the systems behind it, I love turning ideas into useful products.</p><div className="tags">{['React','Next.js','TypeScript','Node.js','PostgreSQL','Supabase','Docker'].map(x=><span key={x}>{x}</span>)}</div></div><AsciiPortrait/></section>

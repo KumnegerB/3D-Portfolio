@@ -51,6 +51,7 @@ export default function CursorDrone({
 
     let disposed = false;
     let frame = 0;
+    let delayTimer = 0;
     let ready = false;
     let modelRig = null;
     let rotors = null;
@@ -582,6 +583,7 @@ export default function CursorDrone({
         beam.style.opacity = nextBeamOpacity;
       }
 
+      let renderMs = 0;
       if (modelRig) {
         if (!reduced) {
           bank = THREE.MathUtils.damp(bank, THREE.MathUtils.clamp(-dx * 0.004, -0.28, 0.28), 5, dt);
@@ -603,14 +605,25 @@ export default function CursorDrone({
             rotors.rightPivot.rotation.z += dt * rotorSpeed;
           }
         }
+        const t0 = performance.now();
         renderer.render(scene, camera);
+        renderMs = performance.now() - t0;
       }
 
-      frame = requestAnimationFrame(draw);
+      if (renderMs > 28) {
+        if (!delayTimer) {
+          delayTimer = window.setTimeout(() => {
+            delayTimer = 0;
+            if (!disposed && !document.hidden && !frame) frame = requestAnimationFrame(draw);
+          }, Math.min(200, Math.round(renderMs * 3)));
+        }
+      } else {
+        frame = requestAnimationFrame(draw);
+      }
     };
 
     const onVisibility = () => {
-      if (!document.hidden && !disposed && !frame) {
+      if (!document.hidden && !disposed && !frame && !delayTimer) {
         clock.start();
         frame = requestAnimationFrame(draw);
       }
@@ -620,6 +633,7 @@ export default function CursorDrone({
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
+      window.clearTimeout(delayTimer);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointerdown', unlockSound, true);
       window.removeEventListener('keydown', unlockSound, true);

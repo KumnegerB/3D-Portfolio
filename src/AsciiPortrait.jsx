@@ -35,6 +35,8 @@ export default function AsciiPortrait() {
       <img
         src="/assets/about-portrait.jpg"
         alt="Kumneger Bekele portrait"
+        width="501"
+        height="498"
         decoding="async"
       />
     </div>
