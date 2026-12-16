@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const PRELOAD_IMAGES = [
   '/assets/KBLogo1.png',
-  '/assets/about-portrait.jpg',
+  '/assets/about-portrait.webp',
   '/assets/spendwise.webp',
   '/assets/webos.jpg',
   '/assets/sira-logo.png',

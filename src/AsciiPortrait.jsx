@@ -1,44 +1,59 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export default function AsciiPortrait() {
-  const frameRef = useRef(null);
+  const [active, setActive] = useState(false);
+  const hostRef = useRef(null);
 
-  const handlePointerMove = (event) => {
-    if (event.pointerType === 'touch') return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const node = frameRef.current;
-    if (!node) return;
-    const rect = node.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width - 0.5;
-    const py = (event.clientY - rect.top) / rect.height - 0.5;
-    node.style.setProperty('--rx', `${(-py * 10).toFixed(2)}deg`);
-    node.style.setProperty('--ry', `${(px * 12).toFixed(2)}deg`);
-    node.style.setProperty('--tilt-scale', '1.03');
-  };
-
-  const resetTilt = () => {
-    const node = frameRef.current;
-    if (!node) return;
-    node.style.setProperty('--rx', '0deg');
-    node.style.setProperty('--ry', '0deg');
-    node.style.setProperty('--tilt-scale', '1');
-  };
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('portfolio-drone-target', {
+        detail: { element: active ? hostRef.current : null },
+      })
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent('portfolio-drone-target', {
+          detail: { element: null },
+        })
+      );
+    };
+  }, [active]);
 
   return (
     <div
-      ref={frameRef}
-      className="story-portrait ascii-portrait"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetTilt}
-      onPointerCancel={resetTilt}
+      ref={hostRef}
+      className={'story-portrait hologram-portrait' + (active ? ' is-hologram' : '')}
+      tabIndex={0}
+      role="button"
+      aria-pressed={active}
+      aria-label="Reveal futuristic hologram portrait"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'touch') setActive(true);
+      }}
+      onPointerLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={() => setActive(false)}
+      onClick={() => setActive((v) => !v)}
     >
-      <img
-        src="/assets/about-portrait.jpg"
-        alt="Kumneger Bekele portrait"
-        width="501"
-        height="498"
-        decoding="async"
-      />
+      <div className="hologram-figure">
+        <img
+          className="hologram-shadow"
+          src="/assets/about-portrait.webp"
+          alt="Kumneger Bekele portrait"
+          width="558"
+          height="945"
+          decoding="async"
+        />
+        <img
+          className="hologram-glow"
+          src="/assets/about-portrait.webp"
+          alt=""
+          aria-hidden="true"
+          width="558"
+          height="945"
+          decoding="async"
+        />
+      </div>
     </div>
   );
 }
