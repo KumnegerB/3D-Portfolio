@@ -55,7 +55,6 @@ export default function CursorDrone({
     let ready = false;
     let modelRig = null;
     let rotors = null;
-    let sound = null;
     let x = innerWidth * 0.72 - size / 2;
     let y = innerHeight * 0.28 - size / 2;
     let targetX = x;
@@ -228,40 +227,6 @@ export default function CursorDrone({
     });
     document.body.appendChild(projection);
 
-    const unlockSound = () => {
-      if (sound) {
-        if (sound.context.state === 'suspended') sound.context.resume().catch(() => {});
-        return;
-      }
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContext) return;
-        const context = new AudioContext();
-        const gain = context.createGain();
-        const filter = context.createBiquadFilter();
-        const motor = context.createOscillator();
-        const harmonic = context.createOscillator();
-        const harmonicLevel = context.createGain();
-        gain.gain.value = 0;
-        filter.type = 'lowpass';
-        filter.frequency.value = 550;
-        motor.type = 'sawtooth';
-        motor.frequency.value = 82;
-        harmonic.type = 'triangle';
-        harmonic.frequency.value = 124;
-        harmonicLevel.gain.value = 0.32;
-        motor.connect(filter);
-        harmonic.connect(harmonicLevel).connect(filter);
-        filter.connect(gain).connect(context.destination);
-        motor.start();
-        harmonic.start();
-        sound = { context, gain };
-        if (context.state === 'suspended') context.resume().catch(() => {});
-      } catch (error) {
-        console.warn('Drone sound unavailable:', error);
-      }
-    };
-
     const selectionChange = () => {
       const selection = window.getSelection();
       selectionActive = !!selection && selection.rangeCount > 0 && !selection.isCollapsed;
@@ -316,8 +281,6 @@ export default function CursorDrone({
     hitTarget.addEventListener('pointercancel', dragEnd);
     hitTarget.addEventListener('lostpointercapture', dragEnd);
     window.addEventListener('portfolio-drone-hit', onHit);
-    window.addEventListener('pointerdown', unlockSound, { capture: true, passive: true });
-    window.addEventListener('keydown', unlockSound, { capture: true });
     document.addEventListener('selectionchange', selectionChange);
 
     const textBounds = (node) => {
@@ -374,9 +337,6 @@ export default function CursorDrone({
     const draw = (now) => {
       frame = 0;
       if (disposed || document.hidden) {
-        if (sound && sound.context.state !== 'closed') {
-          sound.gain.gain.setTargetAtTime(0, sound.context.currentTime, 0.1);
-        }
         return;
       }
       const dt = Math.min(clock.getDelta(), 0.05);
@@ -509,9 +469,6 @@ export default function CursorDrone({
         el.style.opacity = shown ? '1' : '0';
         el.style.visibility = shown ? 'visible' : 'hidden';
       }
-      if (sound && sound.context.state !== 'closed') {
-        sound.gain.gain.setTargetAtTime(shown ? (distance > 3 ? 0.014 : 0.005) : 0, sound.context.currentTime, 0.15);
-      }
 
       const projOpacity = projecting ? '1' : '0';
       if (projOpacity !== lastProjOpacity) {
@@ -635,8 +592,6 @@ export default function CursorDrone({
       cancelAnimationFrame(frame);
       window.clearTimeout(delayTimer);
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pointerdown', unlockSound, true);
-      window.removeEventListener('keydown', unlockSound, true);
       window.removeEventListener('portfolio-drone-hit', onHit);
       window.removeEventListener('portfolio-drone-target', onHoverTarget);
       document.removeEventListener('selectionchange', selectionChange);
@@ -647,7 +602,6 @@ export default function CursorDrone({
       hitTarget.removeEventListener('lostpointercapture', dragEnd);
       beam.remove();
       projection.remove();
-      if (sound && sound.context.state !== 'closed') sound.context.close().catch(() => {});
       scene.traverse((o) => {
         o.geometry?.dispose();
         if (o.material) {
