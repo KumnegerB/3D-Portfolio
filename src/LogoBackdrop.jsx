@@ -4,6 +4,8 @@ const LogoScene = lazy(() => import('./LogoScene.jsx'));
 
 export default function LogoBackdrop({ theme, heroBeam, mobile = false, intro = false }) {
   const backdrop = useRef(null);
+  const logo3dRef = useRef(null);
+  const logoPngRef = useRef(null);
   const [inBackground, setInBackground] = useState(false);
   const [flourishing, setFlourishing] = useState(false);
 
@@ -41,11 +43,15 @@ export default function LogoBackdrop({ theme, heroBeam, mobile = false, intro = 
     let lastW = 0;
     let lastH = 0;
     let initialized = false;
+    let anchorEl = null;
+    let projectEl = null;
+
     const apply = () => {
-      const anchor = document.getElementById('logo-anchor');
+      if (!anchorEl?.isConnected) anchorEl = document.getElementById('logo-anchor');
+      if (!projectEl?.isConnected) projectEl = document.getElementById('projects');
       const node = backdrop.current;
-      if (!anchor || !node) return;
-      const rect = anchor.getBoundingClientRect();
+      if (!anchorEl || !node) return;
+      const rect = anchorEl.getBoundingClientRect();
       const height = Math.max(window.innerHeight, 1);
       const travel = Math.max(0, Math.min(1, window.scrollY / (height * 0.8)));
       const eased = travel * travel * (3 - 2 * travel);
@@ -60,8 +66,7 @@ export default function LogoBackdrop({ theme, heroBeam, mobile = false, intro = 
           Math.min(height * 0.88, 850) / boxHeight
         )
       );
-      const project = document.getElementById('projects');
-      const projectRect = project?.getBoundingClientRect();
+      const projectRect = projectEl?.getBoundingClientRect();
       const clamp = (value) => Math.max(0, Math.min(1, value));
       let projectMix = 0;
       if (!mobile && projectRect) {
@@ -98,20 +103,34 @@ export default function LogoBackdrop({ theme, heroBeam, mobile = false, intro = 
         ? String(1 - eased * 0.8)
         : String(1 - eased * (0.6 - projectMix * 0.16));
       node.style.pointerEvents = !mobile && travel < 0.05 ? 'auto' : 'none';
-      setInBackground(window.scrollY >= height * 0.8);
+
+      const pngMix = !mobile ? clamp((travel - 0.04) / 0.22) : 0;
+      if (!mobile) {
+        if (logo3dRef.current) {
+          logo3dRef.current.style.opacity = String(1 - pngMix);
+          logo3dRef.current.style.visibility = pngMix >= 1 ? 'hidden' : 'visible';
+        }
+        if (logoPngRef.current) {
+          logoPngRef.current.style.opacity = String(pngMix);
+          logoPngRef.current.style.visibility = pngMix > 0 ? 'visible' : 'hidden';
+        }
+      }
+
+      setInBackground(!mobile ? pngMix >= 1 : window.scrollY >= height * 0.8);
     };
-    const update = () => {
+
+    const onResize = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(apply);
     };
 
     apply();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('scroll', apply, { passive: true });
+    window.addEventListener('resize', onResize);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('scroll', apply);
+      window.removeEventListener('resize', onResize);
     };
   }, [mobile]);
 
@@ -130,9 +149,16 @@ export default function LogoBackdrop({ theme, heroBeam, mobile = false, intro = 
           </div>
         </div>
       ) : (
-        <Suspense fallback={null}>
-          <LogoScene inBackground={inBackground} theme={theme} heroBeam={heroBeam} intro={intro} />
-        </Suspense>
+        <>
+          <div className="desktop-logo-3d" ref={logo3dRef}>
+            <Suspense fallback={null}>
+              <LogoScene inBackground={inBackground} theme={theme} heroBeam={heroBeam} intro={intro} />
+            </Suspense>
+          </div>
+          <div className="desktop-scroll-logo" ref={logoPngRef} aria-hidden="true">
+            <img src="/assets/KBLogo1.png" alt="" width="500" height="500" decoding="async" />
+          </div>
+        </>
       )}
     </div>
   );

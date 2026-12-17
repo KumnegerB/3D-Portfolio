@@ -46,7 +46,7 @@ export default function LogoScene({inBackground=false,theme="dark",heroBeam,intr
   wakeRef.current=wake;
   const draw=()=>{
    raf=0;
-   if(!alive||document.hidden)return;
+   if(!alive||document.hidden||backgroundRef.current)return;
    const theme = themeRef.current;
    const colors = logoColors[theme];
    let colorsSettled = false;
